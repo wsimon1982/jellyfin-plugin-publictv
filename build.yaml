@@ -1,0 +1,38 @@
+---
+# Repository: https://github.com/wsimon1982/jellyfin-plugin-publictv
+name: "Public TV"
+guid: "b7927131-0e61-4a89-b276-89c2757b21dd"
+version: "1.0.3.1"
+targetAbi: "12.4.0.0"
+framework: "net10.0"
+owner: "wsimon1982"
+overview: "Free-to-air public TV channels and your own sources as Live TV"
+description: >
+  Curated template of official German public broadcaster livestreams (ARD/ZDF/regional) plus your own
+  sources (M3U, Xtream Codes compatible API, TVHeadend) as one sortable channel list with XMLTV guide,
+  duplicate detection, encrypted credentials and automatic dead-channel handling.
+category: "LiveTV"
+artifacts:
+  - "Jellyfin.Plugin.PublicTv.dll"
+changelog: >
+  1.0.3.1: built-in channel logos now load from Wikimedia Commons only; saving the channel list is a field-wise merge (background checks, dead/ok flags and automatic replacements
+  never block saving; only the same field changed elsewhere is refused); dead main channels from before 1.0.3.0 get
+  their replacement at start and after each check; separator rows of providers ("☰☰☰☰ UK┃ MOTOR SPORTS ☰☰☰☰", "##### DE #####", "----- SPORT -----",
+  "★★★ …") are no channels: never taken over, checked or grouped, not counted in the source selection; status
+  filter "separator rows" shows them read-only.
+  1.0.3.0: one row per duplicate group (main channel, "+N variants" with source, quality, status and "use as main
+  channel"); automatic replacement of a dead main channel by the best working variant (position, number, logo and
+  EPG kept; a manually chosen channel takes over again when it works); variants are only checked when their main
+  channel is dead; bulk actions apply to whole groups; multi-select filters for sources, groups and countries
+  (search, all/none/invert, country names) with "enable/disable all matches"; EN = UK, KU = Kuwait.
+  1.0.2.0: country/group selection when adding or editing a source (preview first, only selected channels are
+  stored, checked and created in Jellyfin, selection applies to new channels on refresh); bulk editing on the config page – filter bar (text/regex, source, group, detected country, status) with
+  paging for large lists, match count, select all/checkboxes/shift-click ranges, bulk disable/enable/set group/move to
+  top or end in one request with confirmation (over 50) and undo, saved rules that disable matching new channels on
+  source refresh; disabled channels are no longer checked and are removed from Jellyfin's channel list right away.
+  1.0.1.0: dead channels disappear quickly – a source's channels are checked right after adding/saving/refreshing
+  it, HTTP 404/410 and unknown hosts (and 401/403 with a working source login) count as dead at once, failed
+  playback triggers an immediate check of that channel, checks run in a shared queue (max. 8 overall, 1-2 per
+  source), dead channels are removed from Jellyfin's channel list right away, per-source check status on the
+  config page.
+  1.0.0.0: first release.

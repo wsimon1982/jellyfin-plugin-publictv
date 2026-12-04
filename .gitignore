@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+dist/
+mock-media/
+*.user
+.vs/
+TestResults/
+__pycache__/
+*.pyc

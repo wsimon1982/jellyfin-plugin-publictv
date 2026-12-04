@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Public TV</title>
+</head>
+<body>
+<div id="ptvPage" data-role="page" class="page type-interior pluginConfigurationPage ptv-page" data-require="emby-input,emby-button,emby-checkbox">
+<style>
+.ptv-page{--g:#00a4dc;--gh:#38bdeb;--gtxt:#fff;--bg:#101010;--card:#181818;--card2:#1f1f1f;--line:#2a2a2a;--txt:#eee;--mut:#9a9a9a;--ok:#3fbf6f;--warn:#e0a526;--bad:#e5484d;color:var(--txt)}
+.ptv-page.ptv-gold{--g:#DAB440;--gh:#f0cf62;--gtxt:#111;--bg:#000;--card:#0f0f0f;--card2:#161616;--line:#1f1f1f}
+.ptv-page.ptv-gold{background:var(--bg)!important}
+.ptv-wrap{max-width:1150px;margin:0 auto;padding:1.5em 1em 4em;font-size:15px}
+.ptv-head{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
+.ptv-head h1{margin:0;font-size:1.9em;font-weight:700;color:var(--g)}
+.ptv-sub{color:var(--mut);font-size:.95em}
+.ptv-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1em 1.1em;margin:1em 0}
+.ptv-card h2{margin:0 0 .6em;font-size:1.15em;color:var(--g);font-weight:600}
+.ptv-stat{display:flex;flex-wrap:wrap;gap:.5em 1.4em;color:var(--mut);font-size:.92em}
+.ptv-stat b{color:var(--txt);font-weight:600}
+.ptv-btns{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.8em;align-items:center}
+.ptv-btn{background:#232323;color:var(--txt);border:1px solid #333;border-radius:8px;padding:.5em .95em;font:inherit;cursor:pointer}
+.ptv-gold .ptv-btn{background:#1a1a1a;border-color:#2a2a2a}
+.ptv-btn:hover{border-color:var(--g);color:var(--gh)}
+.ptv-btn.main{background:var(--g);color:var(--gtxt);border-color:var(--g);font-weight:700}
+.ptv-btn.main:hover{background:var(--gh);color:var(--gtxt)}
+.ptv-btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.ptv-btn:disabled{opacity:.5;cursor:wait}
+.ptv-dirty{display:none;color:var(--g);font-weight:600}
+.ptv-dirty.on{display:inline}
+.ptv-tools{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin-top:.8em}
+.ptv-in,.ptv-sel,.ptv-ta{background:#0b0b0b;border:1px solid #303030;color:var(--txt);border-radius:7px;padding:.42em .55em;font:inherit;box-sizing:border-box;user-select:text}
+.ptv-in:focus,.ptv-sel:focus,.ptv-ta:focus{outline:none;border-color:var(--g)}
+.ptv-ta{font-family:monospace;font-size:.85em;min-height:3.2em;width:100%}
+.ptv-list{list-style:none;margin:.6em 0 0;padding:0}
+.ptv-row{display:grid;grid-template-columns:22px 26px 38px 64px minmax(120px,1fr) auto auto auto;align-items:center;gap:.55em;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.45em .6em;margin:.35em 0;touch-action:pan-y;user-select:none}
+.ptv-row.off{opacity:.5}
+.ptv-row.dead{border-color:#5a2224}
+.ptv-row.dragging{opacity:.95;border-color:var(--g);box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 1px var(--g);position:relative;z-index:5}
+.ptv-handle{cursor:grab;color:var(--mut);font-size:1.3em;text-align:center;touch-action:none;line-height:1}
+.ptv-handle:hover{color:var(--g)}
+.ptv-nodrag .ptv-handle{visibility:hidden}
+.ptv-num{color:var(--g);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ptv-logo{width:64px;height:36px;object-fit:contain;background:#e9e9e9;border-radius:6px;padding:2px;box-sizing:border-box}
+.ptv-name{width:100%}
+.ptv-tags{display:flex;gap:.35em;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ptv-badge{font-size:.76em;border-radius:999px;padding:.18em .6em;white-space:nowrap;border:1px solid #3a3a3a;color:var(--mut)}
+.ptv-badge.ok{color:var(--ok);border-color:#1f5a35}
+.ptv-badge.ersatz,.ptv-badge.warnung{color:var(--warn);border-color:#6b5820}
+.ptv-badge.defekt{color:var(--bad);border-color:#6b2224}
+.ptv-badge.src{color:#b9a6ff;border-color:#463b7a}
+.ptv-badge.dup{color:#f0a0ff;border-color:#6a2f74}
+.ptv-acts{display:flex;gap:.2em;align-items:center}
+.ptv-ic{background:none;border:1px solid transparent;color:var(--mut);border-radius:6px;cursor:pointer;font:inherit;padding:.15em .4em;min-width:2em}
+.ptv-ic:hover{color:var(--gh);border-color:#333}
+.ptv-tog{position:relative;width:40px;height:22px;flex:none;display:inline-block}
+.ptv-tog input{opacity:0;width:0;height:0}
+.ptv-tog span{position:absolute;inset:0;background:#3a3a3a;border-radius:22px;cursor:pointer;transition:.15s}
+.ptv-tog span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#bbb;border-radius:50%;transition:.15s}
+.ptv-tog input:checked+span{background:var(--g)}
+.ptv-tog input:checked+span:before{transform:translateX(18px);background:#111}
+.ptv-det{grid-column:1/-1;display:none;padding:.6em .2em .2em;color:var(--mut);font-size:.9em}
+.ptv-row.open .ptv-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.5em .9em}
+.ptv-det .full{grid-column:1/-1}
+.ptv-det label,.ptv-form label,.ptv-set label.blk{display:block;margin:0 0 .2em;color:var(--mut);font-size:.88em}
+.ptv-det .ptv-in,.ptv-form .ptv-in,.ptv-form .ptv-sel,.ptv-set .ptv-in,.ptv-set .ptv-sel{width:100%}
+.ptv-det code{color:#ccc;word-break:break-all}
+.ptv-chk{display:flex!important;align-items:center;gap:.55em;color:var(--txt)!important;font-size:.95em!important}
+.ptv-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6em .9em}
+.ptv-form .full{grid-column:1/-1}
+.ptv-srcs{list-style:none;margin:0 0 .8em;padding:0}
+.ptv-src{display:flex;flex-wrap:wrap;gap:.4em 1em;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.55em .7em;margin:.35em 0}
+.ptv-src b{color:var(--txt)}
+.ptv-src .mut{color:var(--mut);font-size:.88em}
+.ptv-src .err{color:var(--bad);font-size:.88em}
+.ptv-src .run{color:var(--warn);font-size:.88em}
+.ptv-src .sp{flex:1}
+.ptv-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7em 1.2em}
+.ptv-hint{color:var(--mut);font-size:.85em;margin:.35em 0 0}
+.ptv-legal{color:var(--warn);font-size:.85em;margin:.3em 0 .6em}
+.ptv-fbar,.ptv-bulk,.ptv-pager{display:flex;flex-wrap:wrap;gap:.45em .6em;align-items:center;margin-top:.6em}
+.ptv-fbar .ptv-sel{max-width:16em}
+.ptv-bulk{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.45em .6em}
+.ptv-bulk .ptv-btn{padding:.35em .7em}
+.ptv-hits{color:var(--txt);font-weight:600}
+.ptv-selc{color:var(--mut);font-size:.9em}
+.ptv-in.bad{border-color:var(--bad)}
+.ptv-sel-cb{width:18px;height:18px;margin:0;cursor:pointer;accent-color:var(--g)}
+.ptv-row.sel{border-color:var(--g)}
+.ptv-pager{justify-content:center;color:var(--mut)}
+.ptv-ms{position:relative;display:inline-block}
+.ptv-ms-pop{display:none;position:absolute;z-index:50;top:calc(100% + 4px);left:0;width:20em;max-width:88vw;background:var(--card);border:1px solid var(--g);border-radius:10px;padding:.5em;box-shadow:0 10px 30px #000}
+.ptv-ms.open .ptv-ms-pop{display:block}
+.ptv-ms-pop .ptv-in{width:100%;margin-bottom:.4em}
+.ptv-ms-pop .acts{display:flex;gap:.3em;flex-wrap:wrap;margin-bottom:.4em}
+.ptv-ms-pop .acts .ptv-btn{padding:.25em .55em;font-size:.88em}
+.ptv-ms-pop ul{list-style:none;margin:0;padding:0;max-height:20em;overflow:auto}
+.ptv-ms-pop li label{display:flex;gap:.5em;align-items:center;padding:.15em .2em;cursor:pointer}
+.ptv-ms-pop li .n{margin-left:auto;color:var(--mut);font-size:.88em}
+.ptv-ms>.ptv-btn.on{border-color:var(--g);color:var(--gh)}
+.ptv-vars{grid-column:1/-1;display:none;margin:.3em 0 0 2.4em}
+.ptv-row.vopen .ptv-vars{display:block}
+.ptv-var{display:flex;gap:.6em;align-items:center;flex-wrap:wrap;padding:.25em 0;border-top:1px solid var(--line);font-size:.92em}
+.ptv-var .nm{flex:1;min-width:12em}
+.ptv-badge.var{cursor:pointer;color:var(--gh);border-color:var(--g)}
+.ptv-rules{list-style:none;margin:.4em 0 0;padding:0}
+.ptv-rules li{display:flex;gap:.6em;align-items:center;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.4em .6em;margin:.3em 0}
+.ptv-ssel{display:none;margin-top:.8em;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.6em .8em}
+.ptv-ssel.on{display:block}
+.ptv-ssel ul{list-style:none;margin:.4em 0 0;padding:0;max-height:26em;overflow:auto}
+.ptv-ssel li{margin:.15em 0}
+.ptv-ssel .cty{display:flex;gap:.5em;align-items:center}
+.ptv-ssel .cty b{min-width:4.5em}
+.ptv-ssel .grps{margin:.2em 0 .4em 2.2em;display:none}
+.ptv-ssel .grps.on{display:block}
+.ptv-ssel .grp{display:flex;gap:.5em;align-items:center;font-size:.92em;color:var(--mut)}
+.ptv-toast{position:fixed;right:1.2em;bottom:1.2em;background:#111;border:1px solid var(--g);color:var(--txt);padding:.7em 1em;border-radius:10px;z-index:9999;max-width:440px;box-shadow:0 8px 30px #000;display:none;white-space:pre-line}
+.ptv-toast.err{border-color:var(--bad)}
+@media (max-width:760px){
+ .ptv-wrap{padding:1em .5em 4em}
+ .ptv-row{grid-template-columns:20px 20px 52px minmax(0,1fr) auto;grid-template-areas:"s h l name tog" "s h n tags acts";row-gap:.35em}
+ .ptv-row .ptv-sel-cb{grid-area:s}
+ .ptv-row .ptv-handle{grid-area:h}.ptv-row .ptv-num{grid-area:n;text-align:center}.ptv-row .ptv-logo{grid-area:l;width:52px;height:30px}
+ .ptv-row .ptv-name{grid-area:name;min-width:0}.ptv-row .ptv-tog{grid-area:tog}.ptv-row .ptv-tags{grid-area:tags;justify-content:flex-start}.ptv-row .ptv-acts{grid-area:acts}
+ .ptv-ic{min-width:1.7em;padding:.15em .25em}
+}
+</style>
+<div class="content-primary ptv-wrap">
+    <div class="ptv-head"><h1 id="ptvTitle">Public TV</h1><span class="ptv-sub" data-t="subtitle"></span></div>
+
+    <div class="ptv-card">
+        <h2 data-t="status"></h2>
+        <div class="ptv-stat" id="ptvStatus">…</div>
+        <div class="ptv-btns">
+            <button class="ptv-btn" id="ptvCheck" type="button" data-t="checkNow"></button>
+            <button class="ptv-btn" id="ptvRefresh" type="button" data-t="refreshGuide"></button>
+            <button class="ptv-btn" id="ptvRegister" type="button" data-t="register"></button>
+            <button class="ptv-btn danger" id="ptvUnregister" type="button" data-t="unregister"></button>
+        </div>
+    </div>
+
+    <div class="ptv-card">
+        <h2 data-t="channels"></h2>
+        <p class="ptv-hint" data-t="channelsHint"></p>
+        <div class="ptv-tools">
+            <button class="ptv-btn main" id="ptvSave" type="button" data-t="save"></button>
+            <button class="ptv-btn" id="ptvNew" type="button" data-t="newChannel"></button>
+            <span class="ptv-dirty" id="ptvDirty" data-t="unsaved"></span>
+        </div>
+        <div class="ptv-fbar">
+            <input class="ptv-in" id="ptvSearch" type="search" data-tp="search" style="min-width:12em" />
+            <label class="ptv-chk"><input type="checkbox" id="ptvRegex" /><span>Regex</span></label>
+            <span class="ptv-ms" id="msSrc"></span>
+            <span class="ptv-ms" id="msGroup"></span>
+            <span class="ptv-ms" id="msCountry"></span>
+            <select class="ptv-sel" id="ptvFStatus"></select>
+            <button class="ptv-btn" id="ptvFReset" type="button" data-t="fReset"></button>
+        </div>
+        <div class="ptv-bulk">
+            <label class="ptv-chk"><input type="checkbox" class="ptv-sel-cb" id="ptvSelAll" /><span class="ptv-hits" id="ptvHits"></span></label>
+            <span class="ptv-selc" id="ptvSelCount"></span>
+            <button class="ptv-btn" id="ptvAllOn" type="button" data-t="allOn"></button>
+            <button class="ptv-btn" id="ptvAllOff" type="button" data-t="allOff"></button>
+            <button class="ptv-btn" id="ptvBDisable" type="button" data-t="bDisable"></button>
+            <button class="ptv-btn" id="ptvBEnable" type="button" data-t="bEnable"></button>
+            <button class="ptv-btn" id="ptvBGroup" type="button" data-t="bGroup"></button>
+            <button class="ptv-btn" id="ptvBTop" type="button" data-t="bTop"></button>
+            <button class="ptv-btn" id="ptvBBottom" type="button" data-t="bBottom"></button>
+            <button class="ptv-btn" id="ptvUndo" type="button"></button>
+            <button class="ptv-btn" id="ptvRuleSave" type="button" data-t="ruleSave"></button>
+        </div>
+        <ul class="ptv-list" id="ptvList"></ul>
+        <div class="ptv-pager" id="ptvPager">
+            <button class="ptv-btn" id="ptvPrev" type="button">‹</button><span id="ptvPageNo"></span><button class="ptv-btn" id="ptvNext" type="button">›</button>
+        </div>
+        <h2 style="margin-top:1em" data-t="rules"></h2>
+        <p class="ptv-hint" data-t="rulesHint"></p>
+        <ul class="ptv-rules" id="ptvRules"></ul>
+    </div>
+
+    <div class="ptv-card">
+        <h2 data-t="sources"></h2>
+        <p class="ptv-legal" data-t="legal"></p>
+        <ul class="ptv-srcs" id="ptvSources"></ul>
+        <div class="ptv-form" id="ptvSrcForm">
+            <div><label data-t="srcType"></label><select class="ptv-sel" id="ptvSrcType">
+                <option value="m3u">M3U</option><option value="xtream">Xtream Codes API</option><option value="tvheadend">TVHeadend</option></select></div>
+            <div><label data-t="name"></label><input class="ptv-in" id="ptvSrcName" type="text" /></div>
+            <div class="full"><label id="ptvSrcUrlLabel"></label><input class="ptv-in" id="ptvSrcUrl" type="text" autocomplete="off" /></div>
+            <div><label data-t="user"></label><input class="ptv-in" id="ptvSrcUser" type="text" autocomplete="off" /></div>
+            <div><label data-t="password"></label><input class="ptv-in" id="ptvSrcPass" type="password" autocomplete="new-password" /></div>
+            <div class="full" id="ptvSrcEpgWrap"><label data-t="epgUrl"></label><input class="ptv-in" id="ptvSrcEpg" type="text" autocomplete="off" /></div>
+            <label class="ptv-chk"><span class="ptv-tog"><input type="checkbox" id="ptvSrcEnabled" checked /><span></span></span><span data-t="active"></span></label>
+            <label class="ptv-chk"><span class="ptv-tog"><input type="checkbox" id="ptvSrcVisible" checked /><span></span></span><span data-t="newVisible"></span></label>
+            <label class="ptv-chk" id="ptvSrcClearWrap"><input type="checkbox" id="ptvSrcClear" /><span data-t="clearCreds"></span></label>
+        </div>
+        <div class="ptv-ssel" id="ptvSrcSel">
+            <div class="ptv-btns" style="margin-top:0"><b id="ptvSelSum"></b>
+                <button class="ptv-btn" id="ptvSelAllC" type="button" data-t="selAll"></button>
+                <button class="ptv-btn" id="ptvSelNoneC" type="button" data-t="selNone"></button></div>
+            <p class="ptv-hint" data-t="selHint"></p>
+            <ul id="ptvSelTree"></ul>
+        </div>
+        <div class="ptv-btns">
+            <button class="ptv-btn" id="ptvSrcPreview" type="button" data-t="srcPreview"></button>
+            <button class="ptv-btn main" id="ptvSrcSave" type="button" data-t="srcAdd"></button>
+            <button class="ptv-btn" id="ptvSrcCancel" type="button" data-t="cancel" style="display:none"></button>
+        </div>
+        <p class="ptv-hint" data-t="srcHint"></p>
+    </div>
+
+    <div class="ptv-card">
+        <h2 data-t="importExport"></h2>
+        <div class="ptv-btns">
+            <button class="ptv-btn" id="ptvExpJson" type="button" data-t="exportJson"></button>
+            <button class="ptv-btn" id="ptvExpM3u" type="button" data-t="exportM3u"></button>
+        </div>
+        <div class="ptv-btns">
+            <input type="file" id="ptvImpFile" accept=".json,.m3u,.m3u8,application/json,audio/x-mpegurl" />
+            <select class="ptv-sel" id="ptvImpMode"><option value="append"></option><option value="replace"></option></select>
+            <button class="ptv-btn" id="ptvImport" type="button" data-t="import"></button>
+        </div>
+        <h2 style="margin-top:1em" data-t="template"></h2>
+        <div class="ptv-btns">
+            <button class="ptv-btn" id="ptvAddMissing" type="button"></button>
+            <button class="ptv-btn danger" id="ptvReset" type="button" data-t="reset"></button>
+        </div>
+        <p class="ptv-hint" data-t="templateHint"></p>
+    </div>
+
+    <div class="ptv-card">
+        <h2 data-t="settings"></h2>
+        <div class="ptv-set">
+            <div><label class="blk" data-t="setTitle"></label><input class="ptv-in" id="ptvSetTitle" type="text" /></div>
+            <div><label class="blk" data-t="setTheme"></label><select class="ptv-sel" id="ptvSetTheme"><option value="neutral"></option><option value="gold"></option></select></div>
+            <label class="ptv-chk"><span class="ptv-tog"><input type="checkbox" id="ptvSetAuto" /><span></span></span><span data-t="setAuto"></span></label>
+            <label class="ptv-chk"><span class="ptv-tog"><input type="checkbox" id="ptvSetHide" /><span></span></span><span data-t="setHide"></span></label>
+            <div><label class="blk" data-t="setFails"></label><input class="ptv-in" id="ptvSetFails" type="number" min="1" max="10" /></div>
+            <div><label class="blk" data-t="setInterval"></label><input class="ptv-in" id="ptvSetInterval" type="number" min="1" max="168" /></div>
+            <div><label class="blk" data-t="setParallel"></label><input class="ptv-in" id="ptvSetParallel" type="number" min="1" max="8" /></div>
+            <div><label class="blk" data-t="setSrcParallel"></label><input class="ptv-in" id="ptvSetSrcParallel" type="number" min="1" max="2" /></div>
+            <div><label class="blk" data-t="setTimeout"></label><input class="ptv-in" id="ptvSetTimeout" type="number" min="5" max="120" /></div>
+            <label class="ptv-chk"><span class="ptv-tog"><input type="checkbox" id="ptvSetProxy" /><span></span></span><span data-t="setProxy"></span></label>
+            <div><label class="blk" data-t="setHeight"></label><input class="ptv-in" id="ptvSetHeight" type="number" min="0" max="4320" /></div>
+            <div><label class="blk" data-t="setDays"></label><input class="ptv-in" id="ptvSetDays" type="number" min="1" max="10" /></div>
+            <div><label class="blk" data-t="setInternal"></label><input class="ptv-in" id="ptvSetInternal" type="text" /></div>
+        </div>
+        <div class="ptv-btns"><button class="ptv-btn" id="ptvSaveSettings" type="button" data-t="saveSettings"></button></div>
+    </div>
+</div>
+<div class="ptv-toast" id="ptvToast"></div>
+<datalist id="ptvEpgIds"></datalist>
+
+<script type="text/javascript">
+(function () {
+    var pageEl = document.getElementById('ptvPage');
+    if (!pageEl || pageEl.dataset.ptvInit) { return; }
+    pageEl.dataset.ptvInit = '1';
+
+    var L = {
+        de: {
+            subtitle: 'Frei empfangbare Sender und eigene Quellen', status: 'Status', checkNow: 'Jetzt prüfen', refreshGuide: 'Programmführer aktualisieren',
+            register: 'In Jellyfin eintragen', unregister: 'Aus Jellyfin austragen', channels: 'Sender',
+            channelsHint: 'Ziehen (⠿) oder ▲▼ sortiert – die Reihenfolge ergibt die Kanalnummern (feste Nummer im Detailbereich ⋯). Schalter = sichtbar. Tote Sender werden automatisch ausgeblendet. Speichern aktualisiert den Programmführer.',
+            save: 'Speichern', newChannel: 'Neuer Sender', search: 'Suchen …', unsaved: '● ungespeicherte Änderungen',
+            fAll: 'Alle', fDead: 'Nur tote', fVisible: 'Nur sichtbare', fHidden: 'Nur ausgeblendete', fDup: 'Duplikate', fOwn: 'Eigene Liste', fSrc: 'Quelle: ',
+            sources: 'Quellen', legal: 'Nur legale Quellen verwenden, für die du Empfangsrechte hast (z. B. eigener TV-Server, eigenes Abo).',
+            srcType: 'Typ', name: 'Name', user: 'Benutzer', password: 'Passwort', epgUrl: 'XMLTV-URL (optional, sonst aus der Playlist)',
+            active: 'Aktiv', newVisible: 'Neue Sender sichtbar', clearCreds: 'Gespeicherte Zugangsdaten entfernen', srcAdd: 'Quelle hinzufügen', srcSave: 'Quelle speichern', cancel: 'Abbrechen',
+            srcHint: 'Zugangsdaten werden verschlüsselt gespeichert und nie wieder angezeigt; leere Felder lassen gespeicherte Werte unverändert.',
+            urlM3u: 'Playlist-URL (M3U)', urlXtream: 'Server-URL (z. B. https://server:8080)', urlTvh: 'TVHeadend-URL (z. B. http://tvh:9981)',
+            savedSecret: 'gespeichert – leer lassen = unverändert', importExport: 'Import / Export', exportJson: 'Export JSON', exportM3u: 'Export M3U',
+            import: 'Importieren', impAppend: 'anhängen', impReplace: 'Liste ersetzen', template: 'Vorlage', reset: 'Auf Standard zurücksetzen',
+            addMissing: 'Fehlende Vorlagen-Sender ergänzen', templateHint: 'Die Vorlage wird nur beim ersten Start eingespielt. Plugin-Updates ändern deine Liste nie.',
+            settings: 'Einstellungen', setTitle: 'Anzeigename (Menü, Tuner)', setTheme: 'Design', themeNeutral: 'Neutral', themeGold: 'Schwarz/Gold',
+            setAuto: 'Tuner + Programmführer automatisch eintragen', setHide: 'Tote Sender automatisch ausblenden', setFails: 'Fehlschläge bis „tot“',
+            setInterval: 'Prüfintervall (Stunden, 24 = täglich 05:15)', setParallel: 'Parallele Prüfungen (gesamt, max. 8)', setSrcParallel: 'Parallele Prüfungen je Quelle (1–2)', setTimeout: 'Timeout je Sender (s)',
+            setProxy: 'Beste Qualität wählen (nur beste Variante + Hauptton)', setHeight: 'Maximale Auflösung (Höhe)', setDays: 'Programmführer: Tage voraus',
+            setInternal: 'Interne Server-URL (leer = automatisch)', saveSettings: 'Einstellungen speichern',
+            tuner: 'Tuner', guide: 'Programmführer', yes: 'eingetragen', no: 'nicht eingetragen', visible: 'Sichtbar', dead: 'Tot', lastCheck: 'Letzte Prüfung',
+            epg: 'EPG', programmes: 'Sendungen', checking: 'Prüfung läuft …', stOk: 'OK', stFb: 'Ersatz aktiv', stWarn: 'Fehlschlag 1×', stDead: 'tot seit ', stNone: 'ungeprüft',
+            tagTpl: 'Vorlage', tagOwn: 'Eigen', dupOf: 'Duplikat', hiddenDead: 'ausgeblendet (tot)', lastChecked: 'zuletzt geprüft: ',
+            fUrl: 'Stream-URL', fFallbacks: 'Ersatz-URLs (eine pro Zeile)', fLogo: 'Logo-URL', fEpg: 'EPG-ID (ard:…, zdf:…, src:Quelle:ID)', fNum: 'Kanalnummer (0 = automatisch)',
+            fGroup: 'Gruppe', fCat: 'Kategorie (z. B. Kinder, Nachrichten)', fForce: 'Trotzdem anzeigen (auch wenn tot)', fromSource: 'Aus Quelle ', del: 'Sender löschen',
+            confirmDel: 'Sender löschen?', confirmReset: 'Senderliste durch die Vorlage ersetzen? Eigene Sender gehen verloren (vorher exportieren!). Quellen bleiben erhalten.',
+            confirmUnreg: 'Tuner und Programmführer aus Jellyfin entfernen? Automatische Eintragung wird ausgeschaltet.', confirmSrcDel: 'Quelle und ihre Sender löschen?',
+            saved: 'Gespeichert.', refreshQ: ' Programmführer wird aktualisiert.', dupHidden: ' Duplikate ausgeblendet: ', loadFail: 'Laden fehlgeschlagen: ',
+            checkRes: 'Prüfung: {0} OK, {1} Ersatz, {2} Warnung, {3} tot.', epgLoaded: 'Programmdaten geladen.', registered: 'Eingetragen.', unregistered: 'Ausgetragen.',
+            srcSaved: 'Quelle gespeichert: {0} Sender, {1} neu. Prüfung läuft im Hintergrund.', srcErr: 'Quelle gespeichert, Abruf fehlgeschlagen: ', srcDeleted: 'Quelle gelöscht.',
+            refresh: 'Aktualisieren', edit: 'Bearbeiten', delete: 'Löschen', channelsN: 'Sender', never: 'nie', creds: 'Zugangsdaten gespeichert', noCreds: 'ohne Zugangsdaten',
+            disabled: 'inaktiv', imported: 'Importiert: {0}, übersprungen: {1}.', chooseFile: 'Bitte Datei wählen.', added: 'Ergänzt: {0}.', resetDone: 'Vorlage eingespielt.',
+            newName: 'Neuer Sender', needUrl: 'Bitte Name und http(s)-URL angeben.', dupGroupNote: 'Ein Sender dieser Duplikat-Gruppe wurde ausgeblendet.',
+            noDrag: 'Sortieren ist nur ohne Filter/Suche möglich.',
+            conflicts: '{0} Felder nicht übernommen (inzwischen von anderer Stelle geändert): ', fSep: 'Trennzeilen', sepHint: '{0} Trennzeilen ignoriert', allOn: 'Alle Treffer aktivieren', allOff: 'Alle Treffer deaktivieren', msSearch: 'Suchen …', msInvert: 'Umkehren', msAll: 'alle', msN: '{0} gewählt', msExcept: 'alle außer {0}',
+            lSrc: 'Quellen', lGroup: 'Gruppen', lCountry: 'Länder', variants: '+{0} Varianten', variant1: '+1 Variante', useMain: 'als Hauptsender verwenden',
+            mainManual: 'Hauptsender (manuell gewählt)', mainAuto: 'Ersatz für toten Hauptsender', confirmAll: 'Alle {0} Treffer {1}?', mainSet: 'Hauptsender geändert.',
+            srcPreview: 'Laden & Sender auswählen', selAll: 'Alle', selNone: 'Keine', selSum: '{0} Sender gefunden · {1} ausgewählt', noCountryL: 'Sonstige (ohne Land)',
+            selHint: 'Nur ausgewählte Länder/Gruppen werden übernommen, geprüft und in Jellyfin angelegt. Die Auswahl gilt auch für neue Sender beim Aktualisieren (ganze Länder inkl. neuer Gruppen). ▸ zeigt die Gruppen.',
+            previewLoading: 'Quelle wird geladen …', taken: '{0} übernommen', selAllWarn: 'Keine Sender ausgewählt.', noGroup: '(ohne Gruppe)',
+            fReset: 'Filter zurücksetzen', fAllSrc: 'Alle Quellen', fAllGroups: 'Alle Gruppen', fAllCountries: 'Alle Länder', fNoCountry: 'ohne Land',
+            fAllStatus: 'Jeder Status', fActive: 'Aktiv', fDisabled: 'Deaktiviert', hits: '{0} Treffer', selected: '{0} ausgewählt',
+            bDisable: 'Deaktivieren', bEnable: 'Aktivieren', bGroup: 'In Gruppe …', bTop: 'An Anfang', bBottom: 'Ans Ende', undo: 'Rückgängig',
+            undoOf: 'Rückgängig: {0} ({1})', actDisable: 'deaktiviert', actEnable: 'aktiviert', actGroup: 'Gruppe gesetzt', actTop: 'an Anfang', actBottom: 'ans Ende',
+            bulkDone: '{0} Sender: {1}.', confirmBulk: '{0} Sender {1}?', selectFirst: 'Bitte zuerst Sender auswählen.', saveFirst: 'Bitte zuerst speichern oder Änderungen verwerfen (Seite neu laden).',
+            askGroup: 'Gruppe für die ausgewählten Sender (leer = Gruppe entfernen):', undone: 'Rückgängig gemacht ({0} Sender).',
+            ruleSave: 'Als Regel speichern', rules: 'Regeln', rulesHint: 'Neue Sender, die beim Abruf einer Quelle dazukommen und zu einer Regel passen, werden automatisch deaktiviert. Bestehende Sender ändert eine Regel nicht.',
+            ruleNeed: 'Für eine Regel bitte Text, Gruppe oder Land filtern.', ruleSaved: 'Regel gespeichert.', ruleApplyNow: 'Regel gespeichert. Die {0} aktuellen Treffer jetzt auch deaktivieren?',
+            ruleDel: 'Regel löschen?', noRules: 'Keine Regeln.', allSources: 'alle Quellen', page: 'Seite {0} / {1}', badRegex: 'Ungültiger regulärer Ausdruck',
+            srcChecking: 'Prüfung läuft ({0} offen)', srcDeadHidden: '{0} tot ausgeblendet', checkBg: 'Prüfung läuft im Hintergrund – tote Sender werden laufend ausgeblendet.'
+        },
+        en: {
+            subtitle: 'Free-to-air channels and your own sources', status: 'Status', checkNow: 'Check now', refreshGuide: 'Refresh guide',
+            register: 'Register in Jellyfin', unregister: 'Remove from Jellyfin', channels: 'Channels',
+            channelsHint: 'Drag (⠿) or ▲▼ to sort – the order defines channel numbers (fixed number in the details ⋯). Toggle = visible. Dead channels are hidden automatically. Saving refreshes the guide.',
+            save: 'Save', newChannel: 'New channel', search: 'Search …', unsaved: '● unsaved changes',
+            fAll: 'All', fDead: 'Dead only', fVisible: 'Visible only', fHidden: 'Hidden only', fDup: 'Duplicates', fOwn: 'Own list', fSrc: 'Source: ',
+            sources: 'Sources', legal: 'Only use legal sources you are entitled to receive (e.g. your own TV server or subscription).',
+            srcType: 'Type', name: 'Name', user: 'User name', password: 'Password', epgUrl: 'XMLTV URL (optional, otherwise from the playlist)',
+            active: 'Active', newVisible: 'New channels visible', clearCreds: 'Remove stored credentials', srcAdd: 'Add source', srcSave: 'Save source', cancel: 'Cancel',
+            srcHint: 'Credentials are stored encrypted and never shown again; empty fields keep stored values.',
+            urlM3u: 'Playlist URL (M3U)', urlXtream: 'Server URL (e.g. https://server:8080)', urlTvh: 'TVHeadend URL (e.g. http://tvh:9981)',
+            savedSecret: 'stored – leave empty to keep', importExport: 'Import / export', exportJson: 'Export JSON', exportM3u: 'Export M3U',
+            import: 'Import', impAppend: 'append', impReplace: 'replace list', template: 'Template', reset: 'Reset to defaults',
+            addMissing: 'Add missing template channels', templateHint: 'The template is applied on first start only. Plugin updates never change your list.',
+            settings: 'Settings', setTitle: 'Display name (menu, tuner)', setTheme: 'Theme', themeNeutral: 'Neutral', themeGold: 'Black/gold',
+            setAuto: 'Register tuner + guide automatically', setHide: 'Hide dead channels automatically', setFails: 'Failures until "dead"',
+            setInterval: 'Check interval (hours, 24 = daily 05:15)', setParallel: 'Parallel checks (overall, max. 8)', setSrcParallel: 'Parallel checks per source (1–2)', setTimeout: 'Timeout per channel (s)',
+            setProxy: 'Best quality (best variant + main audio only)', setHeight: 'Maximum resolution (height)', setDays: 'Guide: days ahead',
+            setInternal: 'Internal server URL (empty = automatic)', saveSettings: 'Save settings',
+            tuner: 'Tuner', guide: 'Guide', yes: 'registered', no: 'not registered', visible: 'Visible', dead: 'Dead', lastCheck: 'Last check',
+            epg: 'EPG', programmes: 'programmes', checking: 'check running …', stOk: 'OK', stFb: 'fallback active', stWarn: 'failed once', stDead: 'dead since ', stNone: 'unchecked',
+            tagTpl: 'Template', tagOwn: 'Own', dupOf: 'Duplicate', hiddenDead: 'hidden (dead)', lastChecked: 'last checked: ',
+            fUrl: 'Stream URL', fFallbacks: 'Fallback URLs (one per line)', fLogo: 'Logo URL', fEpg: 'EPG id (ard:…, zdf:…, src:source:id)', fNum: 'Channel number (0 = automatic)',
+            fGroup: 'Group', fCat: 'Category (e.g. Kids, News)', fForce: 'Show anyway (even when dead)', fromSource: 'From source ', del: 'Delete channel',
+            confirmDel: 'Delete channel?', confirmReset: 'Replace the channel list with the template? Own channels are lost (export first!). Sources are kept.',
+            confirmUnreg: 'Remove tuner and guide from Jellyfin? Automatic registration will be disabled.', confirmSrcDel: 'Delete source and its channels?',
+            saved: 'Saved.', refreshQ: ' Guide refresh queued.', dupHidden: ' Duplicates hidden: ', loadFail: 'Loading failed: ',
+            checkRes: 'Check: {0} OK, {1} fallback, {2} warning, {3} dead.', epgLoaded: 'Guide data loaded.', registered: 'Registered.', unregistered: 'Removed.',
+            srcSaved: 'Source saved: {0} channels, {1} new. Check runs in the background.', srcErr: 'Source saved, loading failed: ', srcDeleted: 'Source deleted.',
+            refresh: 'Refresh', edit: 'Edit', delete: 'Delete', channelsN: 'channels', never: 'never', creds: 'credentials stored', noCreds: 'no credentials',
+            disabled: 'inactive', imported: 'Imported: {0}, skipped: {1}.', chooseFile: 'Please choose a file.', added: 'Added: {0}.', resetDone: 'Template applied.',
+            newName: 'New channel', needUrl: 'Please enter a name and an http(s) URL.', dupGroupNote: 'Another channel of this duplicate group was hidden.',
+            noDrag: 'Sorting is only possible without filter/search.',
+            conflicts: '{0} fields not saved (changed elsewhere meanwhile): ', fSep: 'Separator rows', sepHint: '{0} separator rows ignored', allOn: 'Enable all matches', allOff: 'Disable all matches', msSearch: 'Search …', msInvert: 'Invert', msAll: 'all', msN: '{0} selected', msExcept: 'all except {0}',
+            lSrc: 'Sources', lGroup: 'Groups', lCountry: 'Countries', variants: '+{0} variants', variant1: '+1 variant', useMain: 'use as main channel',
+            mainManual: 'main channel (chosen manually)', mainAuto: 'replaces a dead main channel', confirmAll: '{1} all {0} matches?', mainSet: 'Main channel changed.',
+            srcPreview: 'Load & select channels', selAll: 'All', selNone: 'None', selSum: '{0} channels found · {1} selected', noCountryL: 'Other (no country)',
+            selHint: 'Only selected countries/groups are taken over, checked and created in Jellyfin. The selection also applies to new channels on refresh (whole countries incl. new groups). ▸ shows the groups.',
+            previewLoading: 'Loading source …', taken: '{0} taken over', selAllWarn: 'No channels selected.', noGroup: '(no group)',
+            fReset: 'Reset filter', fAllSrc: 'All sources', fAllGroups: 'All groups', fAllCountries: 'All countries', fNoCountry: 'no country',
+            fAllStatus: 'Any status', fActive: 'Active', fDisabled: 'Disabled', hits: '{0} matches', selected: '{0} selected',
+            bDisable: 'Disable', bEnable: 'Enable', bGroup: 'Set group …', bTop: 'Move to top', bBottom: 'Move to end', undo: 'Undo',
+            undoOf: 'Undo: {0} ({1})', actDisable: 'disabled', actEnable: 'enabled', actGroup: 'group set', actTop: 'moved to top', actBottom: 'moved to end',
+            bulkDone: '{0} channels {1}.', confirmBulk: '{0} channels: {1}?', selectFirst: 'Please select channels first.', saveFirst: 'Please save first or discard changes (reload the page).',
+            askGroup: 'Group for the selected channels (empty = remove group):', undone: 'Undone ({0} channels).',
+            ruleSave: 'Save as rule', rules: 'Rules', rulesHint: 'New channels that a source refresh adds and that match a rule start disabled. A rule never changes existing channels.',
+            ruleNeed: 'For a rule, filter by text, group or country.', ruleSaved: 'Rule saved.', ruleApplyNow: 'Rule saved. Disable the {0} current matches now as well?',
+            ruleDel: 'Delete rule?', noRules: 'No rules.', allSources: 'all sources', page: 'Page {0} / {1}', badRegex: 'Invalid regular expression',
+            srcChecking: 'check running ({0} left)', srcDeadHidden: '{0} dead hidden', checkBg: 'Check runs in the background – dead channels are hidden as they are found.'
+        }
+    };
+    var CN = {
+        de: { AE: 'VAE', AL: 'Albanien', AR: 'Arabisch (Region)', AT: 'Österreich', BA: 'Bosnien', BE: 'Belgien', BH: 'Bahrain', CA: 'Kanada', CH: 'Schweiz', DE: 'Deutschland', DK: 'Dänemark', DZ: 'Algerien', EG: 'Ägypten', ES: 'Spanien', FR: 'Frankreich', GR: 'Griechenland', HR: 'Kroatien', IE: 'Irland', IN: 'Indien', IQ: 'Irak', IT: 'Italien', JO: 'Jordanien', KW: 'Kuwait', LB: 'Libanon', LY: 'Libyen', MA: 'Marokko', ME: 'Montenegro', MK: 'Nordmazedonien', NL: 'Niederlande', NO: 'Norwegen', OM: 'Oman', PL: 'Polen', PS: 'Palästina', PT: 'Portugal', QA: 'Katar', RO: 'Rumänien', RS: 'Serbien', RU: 'Russland', SA: 'Saudi-Arabien', SE: 'Schweden', SI: 'Slowenien', SU: 'Sudan', SY: 'Syrien', TN: 'Tunesien', TR: 'Türkei', UK: 'Großbritannien', US: 'USA', YE: 'Jemen', '-': 'ohne Land' },
+        en: { AE: 'UAE', AL: 'Albania', AR: 'Arabic (region)', AT: 'Austria', BA: 'Bosnia', BE: 'Belgium', BH: 'Bahrain', CA: 'Canada', CH: 'Switzerland', DE: 'Germany', DK: 'Denmark', DZ: 'Algeria', EG: 'Egypt', ES: 'Spain', FR: 'France', GR: 'Greece', HR: 'Croatia', IE: 'Ireland', IN: 'India', IQ: 'Iraq', IT: 'Italy', JO: 'Jordan', KW: 'Kuwait', LB: 'Lebanon', LY: 'Libya', MA: 'Morocco', ME: 'Montenegro', MK: 'North Macedonia', NL: 'Netherlands', NO: 'Norway', OM: 'Oman', PL: 'Poland', PS: 'Palestine', PT: 'Portugal', QA: 'Qatar', RO: 'Romania', RS: 'Serbia', RU: 'Russia', SA: 'Saudi Arabia', SE: 'Sweden', SI: 'Slovenia', SU: 'Sudan', SY: 'Syria', TN: 'Tunisia', TR: 'Turkey', UK: 'United Kingdom', US: 'USA', YE: 'Yemen', '-': 'no country' }
+    };
+    var lang = ((document.documentElement.lang || navigator.language || 'en').toLowerCase().indexOf('de') === 0) ? 'de' : 'en';
+    function t(k) { var a = arguments, s = (L[lang][k] || L.en[k] || k); return s.replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
+
+    var state = null, rows = [], dirty = false, editSrc = null, pollTimer = null;
+    var $ = function (id) { return pageEl.querySelector('#' + id); };
+
+    pageEl.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); });
+    pageEl.querySelectorAll('[data-tp]').forEach(function (e) { e.placeholder = t(e.getAttribute('data-tp')); });
+    $('ptvImpMode').options[0].textContent = t('impAppend'); $('ptvImpMode').options[1].textContent = t('impReplace');
+    $('ptvSetTheme').options[0].textContent = t('themeNeutral'); $('ptvSetTheme').options[1].textContent = t('themeGold');
+
+    function api(method, path, body, dataType) {
+        var opts = { type: method, url: ApiClient.getUrl('PublicTv/' + path), dataType: dataType || 'json' };
+        if (body !== undefined) { opts.data = JSON.stringify(body); opts.contentType = 'application/json'; }
+        return ApiClient.ajax(opts).catch(function (r) {
+            if (r && typeof r.json === 'function') {
+                return r.json().then(function (j) { throw new Error((j && (j.error || j.title)) || ('HTTP ' + r.status)); },
+                    function () { throw new Error('HTTP ' + r.status); });
+            }
+            throw (r instanceof Error ? r : new Error('request failed'));
+        });
+    }
+
+    var toastTimer;
+    function toast(msg, err) {
+        var x = $('ptvToast'); x.textContent = msg; x.className = 'ptv-toast' + (err ? ' err' : ''); x.style.display = 'block';
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { x.style.display = 'none'; }, err ? 8000 : 4000);
+    }
+    function setDirty(v) { dirty = v; $('ptvDirty').classList.toggle('on', v); }
+    function fmt(d) {
+        if (!d) { return t('never'); }
+        var x = new Date(typeof d === 'string' && !/Z|[+-]\d\d:?\d\d$/.test(d) ? d + 'Z' : d);
+        return isNaN(x) ? '–' : x.toLocaleString(lang === 'de' ? 'de-DE' : undefined, { dateStyle: 'short', timeStyle: 'short' });
+    }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text !== undefined && text !== null) { e.textContent = text; } return e; }
+    function inp(val, ph, type) { var i = el('input', 'ptv-in'); i.type = type || 'text'; i.value = val == null ? '' : val; if (ph) { i.placeholder = ph; } return i; }
+    function field(label, node, full) { var d = el('div', full ? 'full' : ''); d.appendChild(el('label', null, label)); d.appendChild(node); return d; }
+
+    function renderStatus() {
+        var s = $('ptvStatus'); s.textContent = '';
+        var r = state.registration, e = state.epg;
+        var vis = rows.filter(function (c) { return c.enabled; }).length;
+        var dead = rows.filter(function (c) { return c.status === 'defekt'; }).length;
+        [[t('tuner'), r.tunerRegistered ? t('yes') : t('no')], [t('guide'), r.listingsRegistered ? t('yes') : t('no')],
+         [t('visible'), vis + ' / ' + rows.length], [t('dead'), String(dead)],
+         [t('lastCheck'), state.checking ? t('checking') + (state.checkPending ? ' (' + state.checkPending + ')' : '') : fmt(state.lastCheck)], [t('epg'), e.programmes + ' ' + t('programmes') + ', ' + fmt(e.built)]]
+            .forEach(function (it) { var d = el('span'); d.appendChild(document.createTextNode(it[0] + ': ')); d.appendChild(el('b', null, it[1])); s.appendChild(d); });
+        if (e.errors && e.errors.length) { var w = el('span', null, 'EPG: ' + e.errors.join('; ')); w.style.color = 'var(--bad)'; s.appendChild(w); }
+    }
+
+    function statusBadge(c) {
+        var cls = c.status || '', txt;
+        if (c.status === 'ok') { txt = t('stOk'); } else if (c.status === 'ersatz') { txt = t('stFb'); }
+        else if (c.status === 'warnung') { txt = t('stWarn'); } else if (c.status === 'defekt') { txt = t('stDead') + fmt(c.deadSince); }
+        else { txt = t('stNone'); }
+        var b = el('span', 'ptv-badge ' + cls, txt);
+        b.title = (c.statusDetail || '') + '\n' + t('lastChecked') + fmt(c.lastChecked);
+        return b;
+    }
+
+    var PAGE = 200, page = 0, filtered = [], sel = new Set(), lastIdx = -1, fRegex = null, groupsByKey = {};
+    function fv(id) { return $(id).value || ''; }
+    function compileQuery() {
+        var q = $('ptvSearch').value.trim(); fRegex = null; $('ptvSearch').classList.remove('bad'); $('ptvSearch').title = '';
+        if (q && $('ptvRegex').checked) {
+            try { fRegex = new RegExp(q, 'i'); } catch (e) { $('ptvSearch').classList.add('bad'); $('ptvSearch').title = t('badRegex'); fRegex = /(?!)/; }
+        }
+        return q.toLowerCase();
+    }
+    function textOf(c) { return c._txt || (c._txt = [c.name, c.displayName, c.sourceChannelName].filter(Boolean).join('\n')); }
+    function cname(code) { var n = (CN[lang] || CN.en)[code]; return code === '-' ? n : code + (n ? ' ' + n : ''); }
+
+    // ---- multi-select (sources, groups, countries): include set or "all except" set
+    function MultiSel(id, label, valueOf, nameOf) {
+        var box = $(id), m = { exclude: true, set: new Set(), opts: [] };
+        var btn = el('button', 'ptv-btn'); btn.type = 'button'; box.appendChild(btn);
+        var pop = el('div', 'ptv-ms-pop'), q = inp('', t('msSearch')), acts = el('div', 'acts'), ul = el('ul');
+        [['msAll', function () { m.exclude = true; m.set.clear(); }], ['selNone', function () { m.exclude = false; m.set.clear(); }],
+         ['msInvert', function () { m.exclude = !m.exclude; }]].forEach(function (a) {
+            var b = el('button', 'ptv-btn', a[0] === 'selNone' ? t('selNone') : t(a[0] === 'msAll' ? 'selAll' : a[0])); b.type = 'button';
+            b.addEventListener('click', function () { a[1](); m.render(); refilter(id); }); acts.appendChild(b);
+        });
+        pop.appendChild(q); pop.appendChild(acts); pop.appendChild(ul); box.appendChild(pop);
+        btn.addEventListener('click', function () {
+            var open = !box.classList.contains('open');
+            pageEl.querySelectorAll('.ptv-ms.open').forEach(function (x) { x.classList.remove('open'); });
+            if (open) { box.classList.add('open'); q.value = ''; m.render(); q.focus(); }
+        });
+        q.addEventListener('input', function () { m.render(); });
+        m.on = function (v) { return m.set.has(v) !== m.exclude; };
+        m.isAll = function () { return m.exclude && m.set.size === 0; };
+        m.match = function (v) { return m.isAll() || m.on(v); };
+        m.reset = function () { m.exclude = true; m.set.clear(); m.label(); };
+        m.spec = function () { return m.isAll() ? '' : (m.exclude ? '!\n' : '') + Array.from(m.set).join('\n'); };
+        m.label = function () {
+            btn.textContent = t(label) + ': ' + (m.isAll() ? t('msAll') : m.exclude ? t('msExcept', m.set.size) : t('msN', m.set.size));
+            btn.classList.toggle('on', !m.isAll());
+        };
+        m.render = function () {
+            m.label(); if (!box.classList.contains('open')) { return; }
+            ul.textContent = ''; var f = q.value.trim().toLowerCase(), shown = 0;
+            m.opts.forEach(function (o) {
+                var text = nameOf(o.v); if (f && (text + ' ' + o.v).toLowerCase().indexOf(f) < 0) { return; }
+                if (++shown > 1500) { return; }
+                var li = el('li'), lb = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.className = 'ptv-sel-cb'; cb.checked = m.on(o.v);
+                cb.addEventListener('change', function () { if (m.set.has(o.v)) { m.set.delete(o.v); } else { m.set.add(o.v); } m.label(); refilter(id); });
+                lb.appendChild(cb); lb.appendChild(el('span', null, text)); lb.appendChild(el('span', 'n', String(o.n))); li.appendChild(lb); ul.appendChild(li);
+            });
+        };
+        m.label();
+        return m;
+    }
+    document.addEventListener('click', function (ev) { if (!ev.target.closest || !ev.target.closest('.ptv-ms')) { pageEl.querySelectorAll('.ptv-ms.open').forEach(function (x) { x.classList.remove('open'); }); } });
+    var msSrc, msGroup, msCountry;
+    function srcVal(c) { return c.sourceId || 'own'; }
+    function ctyVal(c) { return c.country || '-'; }
+
+    // ---- duplicate groups: one row per group (main channel), variants behind "+N"
+    function buildGroups() {
+        groupsByKey = {};
+        rows.forEach(function (c) {
+            var k = c.dupKey && c.dupCount > 1 ? c.dupKey : '\u0001' + c.id;
+            (groupsByKey[k] = groupsByKey[k] || []).push(c);
+        });
+        Object.keys(groupsByKey).forEach(function (k) {
+            var g = groupsByKey[k], main = g.filter(function (c) { return c.enabled; })[0] || g.filter(function (c) { return c.manualMain; })[0] || g[0];
+            g.forEach(function (c) { c._grp = g; c._main = main; });
+        });
+    }
+    function mainsOf() { return rows.filter(function (c) { return c._main === c; }); }
+    function memberMatch(skip) {
+        var q = compileQuery();
+        return function (c) {
+            if (q) { var x = textOf(c); if (fRegex ? !fRegex.test(x) : x.toLowerCase().indexOf(q) < 0) { return false; } }
+            if (skip !== 'src' && !msSrc.match(srcVal(c))) { return false; }
+            if (skip !== 'group' && !msGroup.match(c.groupKey || '')) { return false; }
+            if (skip !== 'country' && !msCountry.match(ctyVal(c))) { return false; }
+            return true;
+        };
+    }
+    function statusMatch(main) {
+        var st = fv('ptvFStatus'), g = main._grp;
+        if (st === 'active') { return main.enabled; } if (st === 'disabled') { return !main.enabled; }
+        if (st === 'dead') { return main.status === 'defekt'; } if (st === 'dup') { return g.length > 1; }
+        return true;
+    }
+    function groupMatch(mm) { return function (main) { return statusMatch(main) && main._grp.some(mm); }; }
+    function filtering() { return $('ptvSearch').value.trim() !== '' || !msSrc.isAll() || !msGroup.isAll() || !msCountry.isAll() || fv('ptvFStatus'); }
+
+    function fillSelect(id, opts) {
+        var el0 = $(id), cur = el0.value; el0.textContent = '';
+        opts.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; el0.appendChild(op); });
+        el0.value = opts.some(function (o) { return o[0] === cur; }) ? cur : '';
+    }
+    function buildFilter() {
+        fillSelect('ptvFStatus', [['', t('fAllStatus')], ['active', t('fActive')], ['disabled', t('fDisabled')], ['dead', t('fDead')], ['dup', t('fDup')], ['sep', t('fSep') + ' (' + (state.separators || []).length + ')']]);
+        buildFacets();
+    }
+    function buildFacets() {
+        // Options with channel counts under the other active filters.
+        buildGroups();
+        function facet(skip, valOf) {
+            var mm = memberMatch(skip), cnt = {};
+            rows.forEach(function (c) { if (mm(c) && statusMatch(c._main)) { var v = valOf(c); cnt[v] = (cnt[v] || 0) + 1; } });
+            return cnt;
+        }
+        var cs = facet('src', srcVal), srcNames = { own: t('fOwn') };
+        state.sources.forEach(function (x) { srcNames[x.id] = x.name; });
+        msSrc.opts = ['own'].concat(state.sources.map(function (x) { return x.id; })).map(function (v) { return { v: v, n: cs[v] || 0 }; });
+        msSrc.names = srcNames;
+        var gs = facet('group', function (c) { return c.groupKey || ''; });
+        msGroup.opts = Object.keys(gs).filter(Boolean).sort(function (a, b) { return a.localeCompare(b); }).map(function (v) { return { v: v, n: gs[v] }; });
+        var cc = facet('country', ctyVal);
+        msCountry.opts = Object.keys(cc).sort(function (a, b) { return a === '-' ? 1 : b === '-' ? -1 : cc[b] - cc[a] || a.localeCompare(b); }).map(function (v) { return { v: v, n: cc[v] }; });
+        [msSrc, msGroup, msCountry].forEach(function (m) { m.render(); });
+    }
+    function applyFilter(keepPage) {
+        buildGroups();
+        if (fv('ptvFStatus') === 'sep') {
+            // Separator rows of the sources: read-only, never channels.
+            var q = compileQuery();
+            filtered = (state.separators || []).filter(function (x) {
+                var c = { sourceId: x.sourceId, groupKey: x.group, country: '' };
+                return (!q || (fRegex ? fRegex.test(x.name) : x.name.toLowerCase().indexOf(q) >= 0)) && msSrc.match(srcVal(c)) && msGroup.match(x.group || '');
+            }).map(function (x) { return { _sep: true, id: 'sep:' + x.sourceId + ':' + x.name, displayName: x.name, sourceName: x.sourceName, groupKey: x.group }; });
+            sel.clear(); if (!keepPage) { page = 0; } renderList(); return;
+        }
+        filtered = mainsOf().filter(groupMatch(memberMatch()));
+        var ids = new Set(filtered.map(function (c) { return c.id; }));
+        sel.forEach(function (id) { if (!ids.has(id)) { sel.delete(id); } });
+        if (!keepPage) { page = 0; lastIdx = -1; }
+        renderList();
+    }
+    function updateSelUi() {
+        $('ptvHits').textContent = t('hits', filtered.length);
+        $('ptvSelCount').textContent = t('selected', sel.size);
+        var all = $('ptvSelAll'); all.checked = filtered.length > 0 && sel.size === filtered.length; all.indeterminate = sel.size > 0 && sel.size < filtered.length;
+        var lb = state && state.lastBulk; $('ptvUndo').disabled = !lb;
+        $('ptvUndo').textContent = lb ? t('undoOf', t('act' + lb.action.charAt(0).toUpperCase() + lb.action.slice(1)), lb.count) : t('undo');
+    }
+
+    function renumber() {
+        var last = 0, counts = {};
+        rows.forEach(function (c) { if (c.enabled) { counts[c.dupKey] = (counts[c.dupKey] || 0) + 1; } });
+        rows.forEach(function (c) {
+            if (c.enabled) { c._num = c.fixedNumber > 0 ? c.fixedNumber : last + 1; last = c._num; } else { c._num = 0; }
+            if (c._li) { c._li.querySelector('.ptv-num').textContent = c.enabled ? String(c._num) : '–'; }
+        });
+    }
+
+    function renderList() {
+        var ul = $('ptvList'); ul.textContent = '';
+        ul.classList.toggle('ptv-nodrag', !!filtering());
+        var pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+        if (page >= pages) { page = pages - 1; }
+        rows.forEach(function (c) { c._li = null; });
+        filtered.slice(page * PAGE, (page + 1) * PAGE).forEach(function (c) {
+            if (c._sep) {
+                var li = el('li', 'ptv-src'); li.appendChild(el('span', 'ptv-badge', t('fSep'))); li.appendChild(el('b', null, c.displayName));
+                li.appendChild(el('span', 'ptv-badge src', c.sourceName)); if (c.groupKey) { li.appendChild(el('span', 'mut', c.groupKey)); }
+                ul.appendChild(li); return;
+            }
+            ul.appendChild(renderRow(c, ul));
+        });
+        $('ptvPageNo').textContent = t('page', page + 1, pages);
+        $('ptvPager').style.display = pages > 1 ? '' : 'none';
+        $('ptvPrev').disabled = page === 0; $('ptvNext').disabled = page >= pages - 1;
+        renumber(); updateSelUi();
+    }
+
+    function renderRow(c, ul) {
+        var li = el('li', 'ptv-row' + (c.enabled ? '' : ' off') + (c.status === 'defekt' ? ' dead' : ''));
+        c._li = li; li._c = c;
+        var scb = el('input', 'ptv-sel-cb'); scb.type = 'checkbox'; scb.checked = sel.has(c.id); li.classList.toggle('sel', scb.checked);
+        scb.addEventListener('click', function (ev) {
+            var idx = filtered.indexOf(c), on = scb.checked;
+            if (ev.shiftKey && lastIdx >= 0 && lastIdx !== idx) {
+                var a = Math.min(lastIdx, idx), b = Math.max(lastIdx, idx);
+                for (var i = a; i <= b; i++) {
+                    var x = filtered[i]; if (on) { sel.add(x.id); } else { sel.delete(x.id); }
+                    if (x._li) { x._li.querySelector('.ptv-sel-cb').checked = on; x._li.classList.toggle('sel', on); }
+                }
+            } else if (on) { sel.add(c.id); } else { sel.delete(c.id); }
+            li.classList.toggle('sel', on); lastIdx = idx; updateSelUi();
+        });
+        li.appendChild(scb);
+        var h = el('div', 'ptv-handle', '⠿'); li.appendChild(h);
+        li.appendChild(el('div', 'ptv-num'));
+        var img = el('img', 'ptv-logo'); img.alt = ''; img.loading = 'lazy';
+        if (c.logo) { img.src = c.logo; img.onerror = function () { img.style.visibility = 'hidden'; }; } else { img.style.visibility = 'hidden'; }
+        li.appendChild(img);
+        var name = inp(c.name, c.sourceChannelName || c.displayName); name.classList.add('ptv-name');
+        name.addEventListener('input', function () { c.name = name.value; setDirty(true); });
+        li.appendChild(name);
+        var tags = el('div', 'ptv-tags');
+        if (c.sourceId) { tags.appendChild(el('span', 'ptv-badge src', c.sourceName || 'Quelle')); }
+        else { tags.appendChild(el('span', 'ptv-badge', c.builtin ? t('tagTpl') : t('tagOwn'))); }
+        var nvar = (c._grp || [c]).length - 1;
+        if (nvar > 0) {
+            var vb = el('span', 'ptv-badge var', nvar === 1 ? t('variant1') : t('variants', nvar)); vb.title = t('dupOf');
+            vb.addEventListener('click', function () { li.classList.toggle('vopen'); });
+            tags.appendChild(vb);
+        }
+        if (c.manualMain && nvar > 0) { tags.appendChild(el('span', 'ptv-badge ok', '★')).title = t('mainManual'); }
+        if (c.replacedFrom) { tags.appendChild(el('span', 'ptv-badge ersatz', '⇄')).title = t('mainAuto'); }
+        tags.appendChild(statusBadge(c));
+        if (c.enabled && !c.listed && c.status === 'defekt') { tags.appendChild(el('span', 'ptv-badge defekt', t('hiddenDead'))); }
+        li.appendChild(tags);
+        var tog = el('label', 'ptv-tog'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = c.enabled;
+        cb.addEventListener('change', function () {
+            c.enabled = cb.checked; li.classList.toggle('off', !cb.checked);
+            if (cb.checked && c.dupKey) {
+                var others = rows.filter(function (o) { return o !== c && o.enabled && o.dupKey === c.dupKey; });
+                others.forEach(function (o) { o.enabled = false; if (o._li) { o._li.classList.add('off'); o._li.querySelector('.ptv-tog input').checked = false; } });
+                if (others.length) { toast(t('dupGroupNote')); }
+            }
+            renumber(); setDirty(true);
+        });
+        tog.appendChild(cb); tog.appendChild(el('span')); li.appendChild(tog);
+        var acts = el('div', 'ptv-acts');
+        var up = el('button', 'ptv-ic', '▲'), dn = el('button', 'ptv-ic', '▼'), more = el('button', 'ptv-ic', '⋯');
+        [up, dn, more].forEach(function (b) { b.type = 'button'; });
+        up.addEventListener('click', function () { move(c, -1); });
+        dn.addEventListener('click', function () { move(c, 1); });
+        more.addEventListener('click', function () { li.classList.toggle('open'); });
+        acts.appendChild(up); acts.appendChild(dn); acts.appendChild(more);
+        if (!c.sourceId) {
+            var del = el('button', 'ptv-ic', '✕'); del.type = 'button'; del.title = t('del');
+            del.addEventListener('click', function () {
+                if (!confirm(t('confirmDel') + ' ' + (c.name || c.displayName || c.id))) { return; }
+                rows.splice(rows.indexOf(c), 1); sel.delete(c.id); setDirty(true); applyFilter(true);
+            });
+            acts.appendChild(del);
+        }
+        li.appendChild(acts);
+        if (nvar > 0) { li.appendChild(variantList(c)); }
+        li.appendChild(details(c));
+        initDrag(h, li, ul);
+        return li;
+    }
+
+    function variantList(main) {
+        var box = el('div', 'ptv-vars');
+        main._grp.forEach(function (v) {
+            if (v === main) { return; }
+            var r = el('div', 'ptv-var');
+            r.appendChild(el('span', 'nm', v.sourceChannelName || v.displayName));
+            r.appendChild(el('span', 'ptv-badge src', v.sourceName || t('fOwn')));
+            if (v.quality) { r.appendChild(el('span', 'ptv-badge', v.quality)); }
+            r.appendChild(statusBadge(v));
+            var b = el('button', 'ptv-btn', t('useMain')); b.type = 'button';
+            b.addEventListener('click', function () {
+                if (dirty) { toast(t('saveFirst'), true); return; }
+                busy(b, api('POST', 'channels/' + encodeURIComponent(v.id) + '/main').then(function (x) { applyState(x.state); toast(t('mainSet') + (x.refreshQueued ? t('refreshQ') : '')); })
+                    .catch(function (e) { toast(e.message, true); }));
+            });
+            r.appendChild(b); box.appendChild(r);
+        });
+        return box;
+    }
+
+    function move(c, dir) {
+        if (filtering()) { toast(t('noDrag'), true); return; }
+        var di = filtered.indexOf(c), dj = di + dir;
+        if (dj < 0 || dj >= filtered.length) { return; }
+        var other = filtered[dj];
+        rows.splice(rows.indexOf(c), 1);
+        rows.splice(rows.indexOf(other) + (dir > 0 ? 1 : 0), 0, c);
+        filtered.splice(di, 1); filtered.splice(dj, 0, c);
+        page = Math.floor(dj / PAGE); renderList(); setDirty(true);
+    }
+
+    function details(c) {
+        var d = el('div', 'ptv-det');
+        if (c.sourceId) {
+            var info = el('div', 'full'); info.appendChild(document.createTextNode(t('fromSource') + (c.sourceName || '') + ': '));
+            info.appendChild(el('code', null, (c.sourceChannelName || '') + (c.sourceGroup ? ' (' + c.sourceGroup + ')' : ''))); d.appendChild(info);
+        } else {
+            var u = inp(c.url); u.addEventListener('input', function () { c.url = u.value.trim(); setDirty(true); });
+            d.appendChild(field(t('fUrl'), u, true));
+            var f = el('textarea', 'ptv-ta'); f.value = (c.fallbackUrls || []).join('\n');
+            f.addEventListener('input', function () { c.fallbackUrls = f.value.split(/\s+/).filter(Boolean); setDirty(true); });
+            d.appendChild(field(t('fFallbacks'), f, true));
+        }
+        var lg = inp(c.logoUrl, c.sourceId ? (c.logo || '') : ''); lg.addEventListener('input', function () { c.logoUrl = lg.value.trim(); setDirty(true); });
+        d.appendChild(field(t('fLogo'), lg, true));
+        var ep = inp(c.epgId, c.effectiveEpgId || ''); ep.setAttribute('list', 'ptvEpgIds');
+        ep.addEventListener('input', function () { c.epgId = ep.value.trim(); setDirty(true); });
+        d.appendChild(field(t('fEpg'), ep));
+        var nu = inp(c.fixedNumber || 0, '', 'number'); nu.min = 0; nu.max = 99999;
+        nu.addEventListener('input', function () { c.fixedNumber = parseInt(nu.value, 10) || 0; renumber(); setDirty(true); });
+        d.appendChild(field(t('fNum'), nu));
+        var gr = inp(c.group); gr.addEventListener('input', function () { c.group = gr.value; setDirty(true); });
+        d.appendChild(field(t('fGroup'), gr));
+        var ca = inp(c.category); ca.addEventListener('input', function () { c.category = ca.value; setDirty(true); });
+        d.appendChild(field(t('fCat'), ca));
+        var fl = el('label', 'ptv-chk'); var fc = el('input'); fc.type = 'checkbox'; fc.checked = !!c.forceShow;
+        fc.addEventListener('change', function () { c.forceShow = fc.checked; setDirty(true); });
+        fl.appendChild(fc); fl.appendChild(el('span', null, t('fForce'))); d.appendChild(fl);
+        var st = el('div', 'full'); st.appendChild(document.createTextNode('ID: ')); st.appendChild(el('code', null, c.id));
+        st.appendChild(document.createTextNode('  ·  ' + t('lastChecked') + fmt(c.lastChecked) + (c.statusDetail ? '  ·  ' + c.statusDetail : '')));
+        if (c.activeUrl && c.status === 'ersatz') { st.appendChild(document.createTextNode('  ·  ')); st.appendChild(el('code', null, c.activeUrl)); }
+        d.appendChild(st);
+        return d;
+    }
+
+    function initDrag(handle, li, ul) {
+        handle.addEventListener('pointerdown', function (ev) {
+            if ((ev.button !== undefined && ev.button !== 0) || filtering()) { return; }
+            ev.preventDefault(); handle.setPointerCapture(ev.pointerId); li.classList.add('dragging');
+            var startY = ev.clientY, moved = false;
+            function shift(before) { startY += li.getBoundingClientRect().top - before; }
+            function onMove(e) {
+                li.style.transform = 'translateY(' + (e.clientY - startY) + 'px)';
+                var sib, b;
+                while ((sib = li.previousElementSibling) && sib._c && e.clientY < sib.getBoundingClientRect().top + sib.offsetHeight / 2) {
+                    b = li.getBoundingClientRect().top; ul.insertBefore(li, sib); moved = true; shift(b); li.style.transform = 'translateY(' + (e.clientY - startY) + 'px)';
+                }
+                while ((sib = li.nextElementSibling) && sib._c && e.clientY > sib.getBoundingClientRect().top + sib.offsetHeight / 2) {
+                    b = li.getBoundingClientRect().top; ul.insertBefore(sib, li); moved = true; shift(b); li.style.transform = 'translateY(' + (e.clientY - startY) + 'px)';
+                }
+            }
+            function onUp() {
+                handle.removeEventListener('pointermove', onMove); handle.removeEventListener('pointerup', onUp); handle.removeEventListener('pointercancel', onUp);
+                li.classList.remove('dragging'); li.style.transform = '';
+                if (moved) {
+                    // Re-insert the page's main channels in the new order at the position of the first of them.
+                    var pageRows = Array.prototype.map.call(ul.querySelectorAll('.ptv-row'), function (x) { return x._c; });
+                    var at = Math.min.apply(null, pageRows.map(function (x) { return rows.indexOf(x); }));
+                    var set0 = new Set(pageRows); rows = rows.filter(function (x) { return !set0.has(x); });
+                    Array.prototype.splice.apply(rows, [at, 0].concat(pageRows));
+                    var args = [page * PAGE, pageRows.length].concat(pageRows); Array.prototype.splice.apply(filtered, args);
+                    renumber(); setDirty(true);
+                }
+            }
+            handle.addEventListener('pointermove', onMove); handle.addEventListener('pointerup', onUp); handle.addEventListener('pointercancel', onUp);
+        });
+    }
+
+    function renderSources() {
+        var ul = $('ptvSources'); ul.textContent = '';
+        state.sources.forEach(function (s) {
+            var li = el('li', 'ptv-src');
+            li.appendChild(el('b', null, s.name));
+            li.appendChild(el('span', 'ptv-badge src', s.type === 'xtream' ? 'Xtream' : s.type === 'tvheadend' ? 'TVHeadend' : 'M3U'));
+            li.appendChild(el('span', 'mut', s.host + ' · ' + s.channelCount + ' ' + t('channelsN') + ' · ' + fmt(s.lastRefresh) + ' · ' + (s.hasCredentials ? t('creds') : t('noCreds')) + (s.enabled ? '' : ' · ' + t('disabled'))));
+            if (s.lastError) { li.appendChild(el('span', 'err', s.lastError)); }
+            if (s.selectionActive) { li.appendChild(el('span', 'ptv-badge src', t('taken', s.takenOver))); }
+            if (s.separatorCount) { li.appendChild(el('span', 'mut', t('sepHint', s.separatorCount))); }
+            if (s.checkPending > 0) { li.appendChild(el('span', 'run', t('srcChecking', s.checkPending))); }
+            if (s.deadHidden > 0) { li.appendChild(el('span', 'err', t('srcDeadHidden', s.deadHidden))); }
+            li.appendChild(el('span', 'sp'));
+            var r = el('button', 'ptv-btn', t('refresh')), e = el('button', 'ptv-btn', t('edit')), d = el('button', 'ptv-btn danger', t('delete'));
+            [r, e, d].forEach(function (b) { b.type = 'button'; li.appendChild(b); });
+            r.addEventListener('click', function () {
+                busy(r, api('POST', 'sources/' + s.id + '/refresh').then(function (x) {
+                    applyState(x.state); toast(x.error ? t('srcErr') + x.error : t('srcSaved', x.found, x.added), !!x.error); poll();
+                }).catch(function (er) { toast(er.message, true); }));
+            });
+            e.addEventListener('click', function () { editSource(s); });
+            d.addEventListener('click', function () {
+                if (!confirm(t('confirmSrcDel') + ' ' + s.name)) { return; }
+                busy(d, api('POST', 'sources/' + s.id + '/delete').then(function (x) { applyState(x.state); toast(t('srcDeleted')); }).catch(function (er) { toast(er.message, true); }));
+            });
+            ul.appendChild(li);
+        });
+    }
+
+    function srcTypeChanged() {
+        var ty = $('ptvSrcType').value;
+        $('ptvSrcUrlLabel').textContent = ty === 'xtream' ? t('urlXtream') : ty === 'tvheadend' ? t('urlTvh') : t('urlM3u');
+        $('ptvSrcEpgWrap').style.display = ty === 'm3u' ? '' : 'none';
+    }
+    function editSource(s) {
+        editSrc = s || null;
+        $('ptvSrcType').value = s ? s.type : 'm3u'; $('ptvSrcName').value = s ? s.name : '';
+        $('ptvSrcUrl').value = ''; $('ptvSrcUser').value = ''; $('ptvSrcPass').value = ''; $('ptvSrcEpg').value = '';
+        $('ptvSrcUrl').placeholder = s ? s.host + ' – ' + t('savedSecret') : '';
+        $('ptvSrcUser').placeholder = s && s.hasCredentials ? t('savedSecret') : '';
+        $('ptvSrcPass').placeholder = s && s.hasCredentials ? t('savedSecret') : '';
+        $('ptvSrcEpg').placeholder = s && s.hasEpgUrl ? t('savedSecret') : '';
+        $('ptvSrcEnabled').checked = s ? s.enabled : true; $('ptvSrcVisible').checked = s ? s.newChannelsVisible : true;
+        $('ptvSrcClear').checked = false; $('ptvSrcClearWrap').style.display = s && s.hasCredentials ? '' : 'none';
+        $('ptvSrcSave').textContent = s ? t('srcSave') : t('srcAdd'); $('ptvSrcCancel').style.display = s ? '' : 'none';
+        srcTypeChanged();
+        preview = null; $('ptvSrcSel').classList.remove('on');
+        if (s) { $('ptvSrcForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); loadPreview($('ptvSrcPreview')); }
+    }
+
+    // ---- source preview + country/group selection
+    var preview = null, selC = new Set(), selG = new Set();
+    function srcBody() {
+        return { Id: editSrc ? editSrc.id : null, Name: $('ptvSrcName').value.trim(), Type: $('ptvSrcType').value, Url: $('ptvSrcUrl').value.trim(),
+            Username: $('ptvSrcUser').value.trim(), Password: $('ptvSrcPass').value, EpgUrl: $('ptvSrcEpg').value.trim(),
+            ClearCredentials: $('ptvSrcClear').checked, Enabled: $('ptvSrcEnabled').checked, NewChannelsVisible: $('ptvSrcVisible').checked };
+    }
+    function gk(code, g) { return code + '\t' + g; }
+    function loadPreview(btn) {
+        $('ptvSelSum').textContent = t('previewLoading'); $('ptvSelTree').textContent = ''; $('ptvSrcSel').classList.add('on');
+        return busy(btn, api('POST', 'sources/preview', srcBody()).then(function (p) {
+            preview = p; selC = new Set(); selG = new Set();
+            if (p.selection && p.selection.active) { p.selection.countries.forEach(function (c) { selC.add(c); }); p.selection.groups.forEach(function (g) { selG.add(g); }); }
+            else { p.countries.forEach(function (c) { selC.add(c.code); }); }
+            renderTree();
+        }).catch(function (e) { preview = null; $('ptvSrcSel').classList.remove('on'); toast(e.message, true); }));
+    }
+    function cState(c) {
+        if (selC.has(c.code)) { return 'all'; }
+        var n = c.groups.filter(function (g) { return selG.has(gk(c.code, g.name)); }).length;
+        return n === 0 ? 'none' : n === c.groups.length ? 'all' : 'some';
+    }
+    function selectedCount() {
+        var n = 0;
+        preview.countries.forEach(function (c) {
+            if (selC.has(c.code)) { n += c.count; } else { c.groups.forEach(function (g) { if (selG.has(gk(c.code, g.name))) { n += g.count; } }); }
+        });
+        return n;
+    }
+    function renderTree() {
+        var ul = $('ptvSelTree'), open = {}; ul.querySelectorAll('.grps.on').forEach(function (x) { open[x.dataset.code] = 1; }); ul.textContent = '';
+        preview.countries.forEach(function (c) {
+            var li = el('li'), row = el('div', 'cty'), st = cState(c);
+            var cb = el('input'); cb.type = 'checkbox'; cb.className = 'ptv-sel-cb'; cb.checked = st === 'all'; cb.indeterminate = st === 'some';
+            cb.addEventListener('change', function () {
+                c.groups.forEach(function (g) { selG.delete(gk(c.code, g.name)); });
+                if (cb.checked) { selC.add(c.code); } else { selC.delete(c.code); }
+                renderTree();
+            });
+            var tg = el('button', 'ptv-ic', open[c.code] ? '▾' : '▸'); tg.type = 'button';
+            row.appendChild(cb); row.appendChild(el('b', null, c.code === '-' ? t('noCountryL') : c.code));
+            row.appendChild(el('span', null, c.count.toLocaleString(lang === 'de' ? 'de-DE' : undefined))); row.appendChild(tg);
+            li.appendChild(row);
+            var gl = el('div', 'grps' + (open[c.code] ? ' on' : '')); gl.dataset.code = c.code;
+            function fill() {
+                if (gl.childNodes.length) { return; }
+                c.groups.forEach(function (g) {
+                    var r = el('label', 'grp'), gb = el('input'); gb.type = 'checkbox'; gb.className = 'ptv-sel-cb';
+                    gb.checked = selC.has(c.code) || selG.has(gk(c.code, g.name));
+                    gb.addEventListener('change', function () {
+                        if (selC.has(c.code)) { selC.delete(c.code); c.groups.forEach(function (x) { selG.add(gk(c.code, x.name)); }); }
+                        if (gb.checked) { selG.add(gk(c.code, g.name)); } else { selG.delete(gk(c.code, g.name)); }
+                        if (c.groups.every(function (x) { return selG.has(gk(c.code, x.name)); })) { c.groups.forEach(function (x) { selG.delete(gk(c.code, x.name)); }); selC.add(c.code); }
+                        renderTree();
+                    });
+                    r.appendChild(gb); r.appendChild(el('span', null, (g.name || t('noGroup')) + ' (' + g.count + ')')); gl.appendChild(r);
+                });
+            }
+            if (open[c.code]) { fill(); }
+            tg.addEventListener('click', function () { fill(); gl.classList.toggle('on'); tg.textContent = gl.classList.contains('on') ? '▾' : '▸'; });
+            li.appendChild(gl); ul.appendChild(li);
+        });
+        $('ptvSelSum').textContent = t('selSum', preview.total.toLocaleString(lang === 'de' ? 'de-DE' : undefined), selectedCount().toLocaleString(lang === 'de' ? 'de-DE' : undefined))
+            + (preview.separators ? ' · ' + t('sepHint', preview.separators) : '');
+    }
+    function selectionPayload() {
+        if (!preview) { return editSrc ? null : { All: true }; }
+        var all = preview.countries.every(function (c) { return selC.has(c.code); });
+        return all ? { All: true } : { All: false, Countries: Array.from(selC), Groups: Array.from(selG) };
+    }
+
+    function applyState(s) {
+        state = s;
+        rows = s.channels.map(function (c) { return Object.assign({}, c); });
+        orig = {}; origOrder = rows.map(function (c) { orig[c.id] = snap(c); return c.id; });
+        var known = new Set(rows.map(function (c) { return c.id; }));
+        sel.forEach(function (id) { if (!known.has(id)) { sel.delete(id); } });
+        pageEl.classList.toggle('ptv-gold', s.settings.theme === 'gold');
+        $('ptvTitle').textContent = s.settings.displayTitle || 'Public TV';
+        buildFilter(); applyFilter(true); renderStatus(); renderSources(); renderRules(); setDirty(false);
+        var st = s.settings;
+        $('ptvSetTitle').value = st.displayTitle || ''; $('ptvSetTheme').value = st.theme || 'neutral';
+        $('ptvSetAuto').checked = st.autoRegister; $('ptvSetHide').checked = st.autoHideDead;
+        $('ptvSetFails').value = st.failThreshold; $('ptvSetInterval').value = st.checkIntervalHours;
+        $('ptvSetParallel').value = st.checkParallel; $('ptvSetSrcParallel').value = st.sourceParallel || 1; $('ptvSetTimeout').value = st.checkTimeoutSeconds;
+        $('ptvSetProxy').checked = st.useBestQualityProxy; $('ptvSetHeight').value = st.maxVideoHeight;
+        $('ptvSetDays').value = st.epgDays; $('ptvSetInternal').value = st.internalServerUrl || ''; $('ptvSetInternal').placeholder = s.registration.internalBase;
+        $('ptvAddMissing').textContent = t('addMissing') + ' (' + s.template.missing + ')'; $('ptvAddMissing').disabled = s.template.missing === 0;
+        var dl = $('ptvEpgIds'); dl.textContent = '';
+        var ids = {}; s.channels.forEach(function (c) { if (c.effectiveEpgId) { ids[c.effectiveEpgId] = 1; } });
+        Object.keys(ids).sort().forEach(function (k) { var o = el('option'); o.value = k; dl.appendChild(o); });
+        if (s.checking) { poll(); }
+    }
+
+    function renderRules() {
+        var ul = $('ptvRules'); ul.textContent = '';
+        var names = {}; state.sources.forEach(function (x) { names[x.id] = x.name; });
+        if (!state.rules || !state.rules.length) { ul.appendChild(el('li', 'ptv-hint', t('noRules'))); return; }
+        state.rules.forEach(function (r) {
+            var li = el('li'); li.appendChild(el('b', null, r.name));
+            li.appendChild(el('span', 'ptv-badge src', r.sourceId ? (names[r.sourceId] || r.sourceId) : t('allSources')));
+            li.appendChild(el('span', 'ptv-badge', t('actDisable')));
+            var sp = el('span'); sp.style.flex = '1'; li.appendChild(sp);
+            var d = el('button', 'ptv-btn danger', t('delete')); d.type = 'button';
+            d.addEventListener('click', function () {
+                if (!confirm(t('ruleDel') + ' ' + r.name)) { return; }
+                busy(d, api('POST', 'rules/' + r.id + '/delete').then(function (x) { applyState(x.state); }).catch(function (e) { toast(e.message, true); }));
+            });
+            li.appendChild(d); ul.appendChild(li);
+        });
+    }
+
+    // While checks run: small status every 5 s; the (large) channel list only every 60 s and when the check ends.
+    var lastFull = 0;
+    function poll() {
+        clearTimeout(pollTimer);
+        pollTimer = setTimeout(function () {
+            if (!document.body.contains(pageEl)) { return; }
+            api('GET', 'status').then(function (st) {
+                var ended = state.checking && !st.checking;
+                state.checking = st.checking; state.checkPending = st.checkPending; state.lastCheck = st.lastCheck;
+                st.sources.forEach(function (x) { state.sources.forEach(function (s) { if (s.id === x.id) { s.checkPending = x.checkPending; s.deadHidden = x.deadHidden; } }); });
+                if (!dirty && (ended || Date.now() - lastFull > 60000)) { return load().then(function () { if (st.checking) { poll(); } }); }
+                renderStatus(); renderSources();
+                if (st.checking) { poll(); }
+            }).catch(function () { poll(); });
+        }, 5000);
+    }
+
+    function load() { lastFull = Date.now(); return api('GET', 'state').then(applyState).catch(function (e) { toast(t('loadFail') + e.message, true); }); }
+    function busy(btn, p) { btn.disabled = true; return p.finally(function () { btn.disabled = false; }); }
+
+    // ---- field-wise save: only what the user changed, with the values the page was loaded with
+    var orig = {}, origOrder = [], FIELDS = ['name', 'enabled', 'number', 'group', 'category', 'logoUrl', 'epgId', 'forceShow', 'url', 'fallbackUrls'];
+    function snap(c) {
+        return { name: c.name || '', enabled: !!c.enabled, number: c.fixedNumber || 0, group: c.group || '', category: c.category || '', logoUrl: c.logoUrl || '',
+            epgId: c.epgId || '', forceShow: !!c.forceShow, url: c.url || '', fallbackUrls: c.fallbackUrls || [] };
+    }
+    function buildMerge() {
+        var changes = [], ids = [], idSet = new Set(), added = [], prev = null;
+        rows.forEach(function (c) {
+            if (!c.id) {
+                added.push({ Name: c.name || '', Enabled: !!c.enabled, Url: c.url || '', LogoUrl: c.logoUrl || '', FallbackUrls: c.fallbackUrls || [], EpgId: c.epgId || '',
+                    Number: c.fixedNumber || 0, Group: c.group || '', Category: c.category || '', AfterId: prev });
+                return;
+            }
+            prev = c.id; ids.push(c.id); idSet.add(c.id);
+            var o = orig[c.id], cur = snap(c); if (!o) { return; }
+            FIELDS.forEach(function (f) {
+                if (c.sourceId && (f === 'url' || f === 'fallbackUrls')) { return; }
+                if (JSON.stringify(cur[f]) !== JSON.stringify(o[f])) { changes.push({ Id: c.id, Field: f, Base: o[f], Value: cur[f] }); }
+            });
+        });
+        var base = origOrder.filter(function (id) { return idSet.has(id); });
+        var moved = ids.join('\n') !== base.join('\n');
+        return { Changes: changes, Order: moved ? ids : null, BaseOrder: moved ? origOrder : null,
+            Deleted: origOrder.filter(function (id) { return !idSet.has(id); }), Added: added };
+    }
+
+    function payload() {
+        return rows.map(function (c) {
+            return { Id: c.id || null, Name: c.name || '', Enabled: !!c.enabled, Url: c.url || '', LogoUrl: c.logoUrl || '', FallbackUrls: c.fallbackUrls || [],
+                EpgId: c.epgId || '', Number: c.fixedNumber || 0, Group: c.group || '', Category: c.category || '', ForceShow: !!c.forceShow };
+        });
+    }
+
+    function download(path, name) {
+        api('GET', path, undefined, 'text').then(function (txt) {
+            var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/octet-stream' })); a.download = name;
+            document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        }).catch(function (e) { toast(e.message, true); });
+    }
+
+    var searchTimer;
+    function refilter() { buildFacets(); applyFilter(false); }
+    msSrc = MultiSel('msSrc', 'lSrc', srcVal, function (v) { return (msSrc && msSrc.names && msSrc.names[v]) || v; });
+    msGroup = MultiSel('msGroup', 'lGroup', function (c) { return c.groupKey || ''; }, function (v) { return v; });
+    msCountry = MultiSel('msCountry', 'lCountry', ctyVal, cname);
+    $('ptvSearch').addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(refilter, 200); });
+    $('ptvRegex').addEventListener('change', refilter);
+    $('ptvFStatus').addEventListener('change', refilter);
+    $('ptvFReset').addEventListener('click', function () {
+        $('ptvSearch').value = ''; $('ptvRegex').checked = false;
+        $('ptvFStatus').value = ''; [msSrc, msGroup, msCountry].forEach(function (m) { m.reset(); });
+        refilter();
+    });
+    $('ptvPrev').addEventListener('click', function () { if (page > 0) { page--; renderList(); } });
+    $('ptvNext').addEventListener('click', function () { page++; renderList(); });
+    $('ptvSelAll').addEventListener('change', function () {
+        if (this.checked) { filtered.forEach(function (c) { sel.add(c.id); }); } else { sel.clear(); }
+        lastIdx = -1; renderList();
+    });
+    function bulk(action, btn, group, ids, ask) {
+        ids = ids || Array.from(sel);
+        if (!ids.length) { toast(t('selectFirst'), true); return; }
+        if (dirty) { toast(t('saveFirst'), true); return; }
+        var label = t('act' + action.charAt(0).toUpperCase() + action.slice(1));
+        if (ids.length > 50 && !confirm(ask || t('confirmBulk', ids.length, label))) { return; }
+        busy(btn, api('POST', 'channels/bulk', { Action: action, Ids: ids, Group: group }).then(function (r) {
+            applyState(r.state);
+            toast(t('bulkDone', r.affected, label) + (r.hiddenDuplicates ? t('dupHidden') + r.hiddenDuplicates : '') + (r.refreshQueued ? t('refreshQ') : ''));
+        }).catch(function (e) { toast(e.message, true); }));
+    }
+    $('ptvBDisable').addEventListener('click', function () { bulk('disable', this); });
+    function allIds() { return filtered.filter(function (c) { return !c._sep; }).map(function (c) { return c.id; }); }
+    $('ptvAllOn').addEventListener('click', function () { bulk('enable', this, undefined, allIds(), t('confirmAll', filtered.length, t('bEnable'))); });
+    $('ptvAllOff').addEventListener('click', function () { bulk('disable', this, undefined, allIds(), t('confirmAll', filtered.length, t('bDisable'))); });
+    $('ptvBEnable').addEventListener('click', function () { bulk('enable', this); });
+    $('ptvBTop').addEventListener('click', function () { bulk('top', this); });
+    $('ptvBBottom').addEventListener('click', function () { bulk('bottom', this); });
+    $('ptvBGroup').addEventListener('click', function () {
+        if (!sel.size) { toast(t('selectFirst'), true); return; }
+        var g = prompt(t('askGroup'), msGroup.isAll() || msGroup.exclude || msGroup.set.size !== 1 ? '' : Array.from(msGroup.set)[0]); if (g === null) { return; }
+        bulk('group', this, g.trim());
+    });
+    $('ptvUndo').addEventListener('click', function () {
+        if (dirty) { toast(t('saveFirst'), true); return; }
+        busy(this, api('POST', 'channels/undo').then(function (r) { applyState(r.state); toast(t('undone', r.restored) + (r.refreshQueued ? t('refreshQ') : '')); })
+            .catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvRuleSave').addEventListener('click', function () {
+        var q = $('ptvSearch').value.trim();
+        if (!q && msGroup.isAll() && msCountry.isAll()) { toast(t('ruleNeed'), true); return; }
+        var btn = this, ids = filtered.filter(function (c) { return c.enabled; }).map(function (c) { return c.id; });
+        busy(btn, api('POST', 'rules', { Query: q, Regex: $('ptvRegex').checked, SourceId: msSrc.spec(), Group: msGroup.spec(), Country: msCountry.spec() }).then(function (r) {
+            applyState(r.state); toast(t('ruleSaved'));
+            if (ids.length && !dirty && confirm(t('ruleApplyNow', ids.length))) {
+                return api('POST', 'channels/bulk', { Action: 'disable', Ids: ids }).then(function (x) { applyState(x.state); toast(t('bulkDone', x.affected, t('actDisable'))); });
+            }
+        }).catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvSrcType').addEventListener('change', srcTypeChanged);
+    $('ptvSrcCancel').addEventListener('click', function () { editSource(null); });
+    $('ptvSrcPreview').addEventListener('click', function () { loadPreview(this); });
+    $('ptvSelAllC').addEventListener('click', function () { if (preview) { selG.clear(); preview.countries.forEach(function (c) { selC.add(c.code); }); renderTree(); } });
+    $('ptvSelNoneC').addEventListener('click', function () { if (preview) { selC.clear(); selG.clear(); renderTree(); } });
+
+    $('ptvSave').addEventListener('click', function () {
+        busy(this, api('POST', 'channels/merge', buildMerge()).then(function (r) {
+            applyState(r.state);
+            var cf = r.conflicts || [];
+            toast(t('saved') + (r.hiddenDuplicates ? t('dupHidden') + r.hiddenDuplicates : '') + (r.refreshQueued ? t('refreshQ') : '')
+                + (cf.length ? '\n' + t('conflicts', cf.length) + cf.slice(0, 5).join(', ') + (cf.length > 5 ? ' …' : '') : ''), cf.length > 0);
+            poll();
+        }).catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvNew').addEventListener('click', function () {
+        $('ptvSearch').value = ''; $('ptvRegex').checked = false; $('ptvFStatus').value = ''; [msSrc, msGroup, msCountry].forEach(function (m) { m.reset(); });
+        var c = { id: null, name: t('newName'), displayName: '', enabled: true, builtin: false, url: '', fallbackUrls: [], logoUrl: '', logo: '', epgId: '', effectiveEpgId: '',
+            group: '', category: '', fixedNumber: 0, status: '', dupKey: '', dupCount: 0 };
+        rows.push(c); c._grp = [c]; c._main = c; filtered = mainsOf(); page = Math.floor((filtered.length - 1) / PAGE); renderList(); c._li.classList.add('open'); c._li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        c._li.querySelector('.ptv-det .ptv-in').focus(); setDirty(true);
+    });
+    $('ptvCheck').addEventListener('click', function () {
+        toast(t('checking'));
+        busy(this, api('POST', 'check').then(function (r) {
+            applyState(r.state);
+            if (r.running) { toast(t('checkBg')); poll(); } else { toast(t('checkRes', r.ok, r.fallback, r.warning, r.dead), r.dead > 0); }
+        }).catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvRefresh').addEventListener('click', function () {
+        busy(this, api('POST', 'refresh').then(function (r) { applyState(r.state); toast(t('epgLoaded') + (r.refreshQueued ? t('refreshQ') : '')); })
+            .catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvRegister').addEventListener('click', function () {
+        busy(this, api('POST', 'register').then(function (s) { applyState(s); toast(t('registered')); }).catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvUnregister').addEventListener('click', function () {
+        if (!confirm(t('confirmUnreg'))) { return; }
+        busy(this, api('POST', 'unregister').then(function (s) { applyState(s); toast(t('unregistered')); }).catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvSrcSave').addEventListener('click', function () {
+        var body = srcBody(); body.Selection = selectionPayload();
+        if (preview && selectedCount() === 0) { toast(t('selAllWarn'), true); return; }
+        busy(this, api('POST', 'sources', body).then(function (r) {
+            $('ptvSrcPass').value = ''; editSource(null); applyState(r.state);
+            toast(r.error ? t('srcErr') + r.error : t('srcSaved', r.found, r.added), !!r.error); poll();
+        }).catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvExpJson').addEventListener('click', function () { download('export.json', 'publictv-channels.json'); });
+    $('ptvExpM3u').addEventListener('click', function () { download('export.m3u', 'publictv-channels.m3u'); });
+    $('ptvImport').addEventListener('click', function () {
+        var f = $('ptvImpFile').files[0], btn = this;
+        if (!f) { toast(t('chooseFile'), true); return; }
+        var rd = new FileReader();
+        rd.onload = function () {
+            busy(btn, api('POST', 'import', { Content: String(rd.result), Replace: $('ptvImpMode').value === 'replace' }).then(function (r) {
+                applyState(r.state); toast(t('imported', r.imported, r.skipped) + (r.refreshQueued ? t('refreshQ') : '')); poll();
+            }).catch(function (e) { toast(e.message, true); }));
+        };
+        rd.readAsText(f);
+    });
+    $('ptvAddMissing').addEventListener('click', function () {
+        busy(this, api('POST', 'template/add-missing').then(function (r) { applyState(r.state); toast(t('added', r.added)); }).catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvReset').addEventListener('click', function () {
+        if (!confirm(t('confirmReset'))) { return; }
+        busy(this, api('POST', 'reset').then(function (r) { applyState(r.state); toast(t('resetDone')); poll(); }).catch(function (e) { toast(e.message, true); }));
+    });
+    $('ptvSaveSettings').addEventListener('click', function () {
+        var n = function (id, d) { var v = parseInt($(id).value, 10); return isNaN(v) ? d : v; };
+        var body = { DisplayTitle: $('ptvSetTitle').value.trim(), Theme: $('ptvSetTheme').value, AutoRegister: $('ptvSetAuto').checked, AutoHideDead: $('ptvSetHide').checked,
+            FailThreshold: n('ptvSetFails', 2), CheckIntervalHours: n('ptvSetInterval', 24), CheckParallel: n('ptvSetParallel', 4), SourceParallel: n('ptvSetSrcParallel', 1), CheckTimeoutSeconds: n('ptvSetTimeout', 20),
+            UseBestQualityProxy: $('ptvSetProxy').checked, MaxVideoHeight: n('ptvSetHeight', 1080), EpgDays: n('ptvSetDays', 4), InternalServerUrl: $('ptvSetInternal').value.trim() };
+        busy(this, api('POST', 'settings', body).then(function (r) { applyState(r.state); toast(t('saved')); }).catch(function (e) { toast(e.message, true); }));
+    });
+
+    editSource(null);
+    pageEl.addEventListener('pageshow', function () { if (!dirty) { load(); } });
+    if (window.ApiClient) { load(); }
+})();
+</script>
+</div>
+</body>
+</html>
